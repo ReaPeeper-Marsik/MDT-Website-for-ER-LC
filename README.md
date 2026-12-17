@@ -1,77 +1,77 @@
 # ERLC Police MDT — Dispatch Terminal
 
-Одностраничный веб-терминал диспетчерской (MDT) для ролевого сервера **Liberty County (ERLC)**. Офицер выбирает позывной, отмечает статус и местоположение (10-20), отправляет коды по радио и получает ответы диспетчера, которые могут формироваться локально или через Google Gemini.
+A single-page dispatch terminal (MDT) for the **Liberty County (ERLC)** roleplay server. Officers pick a callsign, set their status and location (10-20), send radio codes, and receive dispatcher replies that are generated either locally or through Google Gemini.
 
-Весь проект — один файл `index.html` без сборки и зависимостей, кроме шрифтов Google Fonts.
+The whole project is one file, `index.html`, with no build step and no dependencies other than Google Fonts.
 
-## Возможности
+## Features
 
-- **Статус юнита** — быстрые коды 10-8 (на службе), 10-7 (вне службы), 10-11, 10-15, 10-50, 10-80, 10-97, 10-6 и другие. Статус определяется по тексту сообщения и отображается на панели.
-- **Местоположение (10-20)** — выбор из списка локаций (River City, Highway 55, Police Station и т.д.) или распознавание фразы вида «My 10-20 is ...».
-- **Быстрые кнопки 10-кодов** — отправляют стандартные сообщения в эфир одним нажатием. Кнопка **10-33 Backup** — аварийный вызов.
-- **Журнал эфира** — хронология переговоров юнита и диспетчера с временными метками.
-- **Локальный диспетчер** — работает без интернета и API-ключей, отвечает на распознанные коды и простые фразы.
-- **Диспетчер на базе Gemini (опционально)** — свободные фразы и ориентировки обрабатываются моделью `gemini-2.5-flash`. При ошибке API автоматически включается локальный диспетчер.
-- **Голос** — озвучивание ответов диспетчера через Web Speech API (`speechSynthesis`) и ввод голосом по кнопке PTT (`SpeechRecognition`).
+- **Unit status**: Quick codes such as 10-8 (in service), 10-7 (off duty), 10-11, 10-15, 10-50, 10-80, 10-97, 10-6, and others. Status is detected from the message text and shown on the status panel.
+- **Location (10-20)**: Pick from a list of locations (River City, Highway 55, Police Station, etc.) or type a phrase like "My 10-20 is ...".
+- **Quick 10-code buttons**: Send standard messages to the radio with one click. The **10-33 Backup** button is for emergency calls.
+- **Radio dispatch log**: A timestamped history of the unit's and the dispatcher's transmissions.
+- **Local dispatcher**: Works offline without API keys. It answers recognized codes and simple phrases.
+- **Gemini-powered dispatcher (optional)**: Free-form phrases and descriptions are handled by `gemini-2.5-flash`. If the API call fails, the local dispatcher takes over automatically.
+- **Voice**: Dispatcher replies are read aloud via the Web Speech API (`speechSynthesis`), and push-to-talk (PTT) input uses `SpeechRecognition`.
 
-## Запуск
+## Getting Started
 
-1. Скачайте `index.html`.
-2. Откройте файл в браузере. Для работы распознавания речи лучше использовать **Chrome** или **Edge**, а также HTTPS или `localhost`.
+1. Download `index.html`.
+2. Open it in a browser. For speech recognition, use **Chrome** or **Edge**, and either serve the file over HTTPS or open it on `localhost`.
 
-Сборка и установка не нужны.
+No build or installation is required.
 
-## Использование
+## Usage
 
-| Действие | Как |
+| Action | How |
 |---|---|
-| Указать позывной | Поле **CALLSIGN** в шапке (по умолчанию `EST-14`) |
-| Сменить статус | Кнопки 10-кодов справа или ввод в строке TX |
-| Указать 10-20 | Выбрать локацию и нажать **Set 10-20** |
-| Отправить сообщение | Ввести текст в строке и нажать **TX** или Enter |
-| Голосовой ввод | Кнопка **🎤 PTT** |
-| Включить Gemini | Ввести API-ключ в поле **Gemini API Key** и нажать **Save** |
-| Очистить журнал | Ссылка **Clear** над журналом |
+| Set callsign | **CALLSIGN** field in the header (default `EST-14`) |
+| Change status | 10-code buttons on the right, or type in the TX bar |
+| Set 10-20 | Choose a location and click **Set 10-20** |
+| Send a message | Type in the TX bar and press **TX** or Enter |
+| Voice input | Click **🎤 PTT** |
+| Enable Gemini | Enter an API key in **Gemini API Key** and click **Save** |
+| Clear the log | Click **Clear** above the log |
 
-Примеры фраз: `Show me 10-8 on service`, `My 10-20 is River City`, `10-11 traffic stop`, `10-28 plate check`.
+Example phrases: `Show me 10-8 on service`, `My 10-20 is River City`, `10-11 traffic stop`, `10-28 plate check`.
 
-## Настройки
+## Settings
 
-- **Voice Dispatch** — включает или выключает озвучивание ответов.
-- **Gemini AI** — включает или выключает использование Gemini. Работает, только если сохранён ключ.
+- **Voice Dispatch**: Turns spoken dispatcher replies on or off.
+- **Gemini AI**: Turns Gemini on or off. It only works when a key is saved.
 
-## Сохранение данных
+## Data Storage
 
-Всё хранится в `localStorage` браузера:
+Everything is stored in the browser's `localStorage`:
 
-- `erlc_mdt_callsign` — последний позывной;
-- `erlc_mdt_gemini_key` — Gemini API-ключ.
+- `erlc_mdt_callsign`: the last callsign used
+- `erlc_mdt_gemini_key`: the Gemini API key
 
-Данные не передаются никуда, кроме запросов напrямую в Google Generative Language API (если включён Gemini).
+No data is sent anywhere except direct requests to the Google Generative Language API (when Gemini is enabled).
 
-> **Важно:** API-ключ хранится в `localStorage` в открытом виде. Не используйте этот терминал на чужих или общих компьютерах и удаляйте ключ кнопкой **Save** с пустым полем, если он больше не нужен. Ключ также виден в запросах к API в адресной строке, поэтому лучше ограничить его использование в Google AI Studio.
+> **Warning:** The API key is stored in `localStorage` in plain text. Don't use this terminal on shared or public computers. Clear the key by saving an empty field when you no longer need it. The key is also sent in the request URL, so restrict its usage in Google AI Studio.
 
-## Структура
+## Project Structure
 
 ```
 index.html
-├── <style>   — тёмная тема, сетка 2 колонки, адаптивность до 860px
-├── <body>    — шапка, панель статуса и кодов, журнал эфира, строка ввода
+├── <style>   — dark theme, two-column grid, responsive below 860px
+├── <body>    — header, status and code panel, dispatch log, TX bar
 └── <script>
-    ├── applyTelemetryFromText()   — обновление статуса и 10-20 из текста
-    ├── buildLocalDispatchReply()  — локальный диспетчер по регулярным выражениям
-    ├── fetchGeminiDispatch()      — запрос к Gemini с историей последних 6 сообщений
-    ├── processDispatch()          — выбор между Gemini и локальным ответом
-    └── SpeechRecognition / TTS    — голосовой ввод и вывод
+    ├── applyTelemetryFromText()   — updates status and 10-20 from message text
+    ├── buildLocalDispatchReply()  — local dispatcher using regex matching
+    ├── fetchGeminiDispatch()      — Gemini request with the last 6 messages as history
+    ├── processDispatch()          — chooses between Gemini and the local reply
+    └── SpeechRecognition / TTS    — voice input and output
 ```
 
-## Ограничения
+## Limitations
 
-- Определение статуса и локации основано на регулярных выражениях и может ошибаться на произвольном тексте. Например, слово «at» в тексте может быть принято за локацию.
-- Распознавание речи доступно не во всех браузерах.
-- Ответы Gemini ограничены 120 токенами и инструкцией из одного-двух коротких предложений.
-- Проект предназначен для ролевой игры и не является реальным средством связи с экстренными службами.
+- Status and location detection is regex-based and can misfire on free text. For example, the word "at" may be picked up as a location.
+- Speech recognition isn't available in every browser.
+- Gemini replies are capped at 120 tokens and instructed to be one or two short sentences.
+- This project is for roleplay only. It is not a real emergency communication system.
 
-## Лицензия
+## License
 
-Не указана. Добавьте файл `LICENSE`, если планируете распространять проект.
+Not specified. Add a `LICENSE` file if you plan to distribute the project.
