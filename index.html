@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ERLC Police MDT — Dispatch Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0a0e17;
+      --bg-panel: #111827;
+      --bg-card: #1f2937;
+      --border: #374151;
+      --text-primary: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-yellow: #f59e0b;
+      --accent-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: var(--accent-blue);
+      color: #fff;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    .ai-pill {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg-card);
+    }
+
+    .ai-pill.active {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .unit-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .unit-inputs input[type="text"] {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: 6px;
+      width: 105px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 12px;
+      flex: 1;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.08rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .status-active { color: var(--accent-green); }
+    .status-alert { color: var(--accent-red); }
+    .status-busy { color: var(--accent-yellow); }
+    .status-info { color: var(--accent-blue); }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .quick-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-blue);
+      background: #263143;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .btn-panic {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+    }
+
+    .loc-row, .ai-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .loc-row select, .loc-row input, .ai-row input {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
+    .radio-log {
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      flex: 1;
+      min-height: 250px;
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 6px;
+      line-height: 1.42;
+    }
+
+    .msg-unit {
+      background: rgba(59, 130, 246, 0.13);
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    .msg-dispatch {
+      background: rgba(16, 185, 129, 0.13);
+      border-left: 3px solid var(--accent-green);
+    }
+
+    .msg-system {
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 3px solid var(--accent-yellow);
+    }
+
+    .msg-time {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      margin-bottom: 3px;
+    }
+
+    .radio-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .radio-controls input {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .btn-send {
+      background: var(--accent-blue);
+      border: none;
+      color: #fff;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mic {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 0 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-mic.recording {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="badge">LIBERTY COUNTY MDT</span>
+      <span class="mono" id="clock">00:00:00</span>
+      <span class="ai-pill" id="aiBadge">LOCAL DISPATCH</span>
+    </div>
+    <div class="unit-inputs">
+      <label class="stat-label" for="callsign">CALLSIGN:</label>
+      <input type="text" id="callsign" value="EST-14" maxlength="12" />
+      <label class="toggle-label">
+        <input type="checkbox" id="ttsToggle" checked />
+        Voice Dispatch
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="useAiToggle" checked />
+        Gemini AI
+      </label>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Левая колонка: Статус, локация, 10-коды и API ключ -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Unit Status & Telemetry</span>
+        <span class="mono" id="unitStateTag">OFFLINE</span>
+      </div>
+
+      <div class="status-box">
+        <div>
+          <div class="stat-label">CURRENT STATUS</div>
+          <div class="stat-value mono status-alert" id="currentStatus">10-7 OFF DUTY</div>
+        </div>
+        <div>
+          <div class="stat-label">CURRENT 10-20</div>
+          <div class="stat-value mono" id="currentLocation">UNKNOWN</div>
+        </div>
+      </div>
+
+      <div class="panel-title">
+        <span>Set 10-20 (Location)</span>
+      </div>
+      <div class="loc-row">
+        <select id="locationSelect">
+          <option value="River City">River City</option>
+          <option value="Springfield">Springfield</option>
+          <option value="High Rock Park">High Rock Park</option>
+          <option value="Highway 55">Highway 55</option>
+          <option value="Housing Suburbs">Housing Suburbs</option>
+          <option value="Industrial District">Industrial District</option>
+          <option value="Police Station">Police Station</option>
+          <option value="County Sheriff Office">County Sheriff Office</option>
+        </select>
+        <button class="btn" style="padding: 8px 14px;" onclick="updateLocationFromSelect()">Set 10-20</button>
+      </div>
+
+      <div class="panel-title">
+        <span>10-Codes & Quick Radio</span>
+      </div>
+      <div class="quick-grid">
+        <button class="btn" onclick="sendRadio('Show me 10-8 on service')">
+          10-8 On Service
+          <span>Available / Patrol</span>
+        </button>
+        <button class="btn" onclick="sendRadio('Show me 10-7 off duty')">
+          10-7 Off Duty
+          <span>Out of service</span>
+        </button>
+        <button class="btn" onclick="sendRadio('10-11 Traffic stop')">
+          10-11 Traffic Stop
+          <span>Initiating stop</span>
+        </button>
+        <button class="btn" onclick="sendRadio('10-15 Subject in custody')">
+          10-15 In Custody
+          <span>Suspect detained</span>
+        </button>
+        <button class="btn" onclick="sendRadio('10-28 Plate check')">
+          10-28 Registration
+          <span>Vehicle / plate info</span>
+        </button>
+        <button class="btn" onclick="sendRadio('10-50 Traffic accident')">
+          10-50 Crash
+          <span>Motor vehicle accident</span>
+        </button>
+        <button class="btn" onclick="sendRadio('10-80 Vehicle pursuit')">
+          10-80 Pursuit
+          <span>High-speed chase</span>
+        </button>
+        <button class="btn" onclick="sendRadio('10-97 On scene')">
+          10-97 On Scene
+          <span>Arrived at location</span>
+        </button>
+        <button class="btn" onclick="sendRadio('10-6 Busy')">
+          10-6 Busy
+          <span>Unavailable for call</span>
+        </button>
+        <button class="btn btn-panic" onclick="sendRadio('10-33 Emergency backup needed!')">
+          10-33 Backup
+          <span>Code 3 / Officer needs help</span>
+        </button>
+      </div>
+
+      <div class="panel-title">
+        <span>Gemini API Key (Optional)</span>
+      </div>
+      <div class="ai-row">
+        <input type="password" id="geminiApiKey" placeholder="Paste Gemini API key (AIza...)" autocomplete="off" />
+        <button class="btn" style="padding: 8px 12px;" onclick="saveApiKey()">Save</button>
+      </div>
+      <div class="hint">
+        Без ключа работает встроенный диспетчер. С ключом Gemini диспетчер отвечает на свободные фразы и ориентировки.
+      </div>
+    </div>
+
+    <!-- Правая колонка: Журнал эфира и передатчик -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Radio Dispatch Log</span>
+        <span style="cursor:pointer; color:#60a5fa;" onclick="clearLog()">Clear</span>
+      </div>
+
+      <div class="radio-log" id="radioLog">
+        <div class="msg msg-dispatch">
+          <div class="msg-time">DISPATCH READY</div>
+          Liberty County Dispatch online. Try "Show me 10-8 on service", "My 10-20 is River City", "10-11 traffic stop", or describe any situation.
+        </div>
+      </div>
+
+      <div class="radio-controls">
+        <button class="btn-mic" id="micBtn" onclick="toggleMic()" title="Push to Talk (Chrome/Edge or HTTPS)">
+          🎤 PTT
+        </button>
+        <input type="text" id="radioInput" placeholder="Say or type: Show me 10-8 on service..." onkeydown="if(event.key==='Enter') handleInputSend()" />
+        <button class="btn-send" onclick="handleInputSend()">TX</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentStatus = '10-7 OFF DUTY';
+    let currentLocation = 'UNKNOWN';
+    const chatHistory = [];
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toTimeString().split(' ')[0];
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function getTimeStr() {
+      return new Date().toTimeString().split(' ')[0];
+    }
+
+    function appendLog(sender, text, type) {
+      const log = document.getElementById('radioLog');
+      const div = document.createElement('div');
+      div.className = `msg ${type === 'unit' ? 'msg-unit' : type === 'system' ? 'msg-system' : 'msg-dispatch'}`;
+      const timeEl = document.createElement('div');
+      timeEl.className = 'msg-time';
+      timeEl.textContent = `[${getTimeStr()}] ${sender}`;
+      const bodyEl = document.createElement('div');
+      bodyEl.textContent = text;
+      div.appendChild(timeEl);
+      div.appendChild(bodyEl);
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function clearLog() {
+      document.getElementById('radioLog').innerHTML = '';
+    }
+
+    function setStatusUI(statusText, cssClass, tagText) {
+      currentStatus = statusText;
+      const el = document.getElementById('currentStatus');
+      el.textContent = statusText;
+      el.className = 'stat-value mono ' + cssClass;
+      if (tagText) {
+        document.getElementById('unitStateTag').textContent = tagText;
+      }
+    }
+
+    function setLocationUI(locText) {
+      const cleaned = locText
+        .replace(/\b(on service|on duty|off duty|busy|traffic stop|code 3|backup)\b.*$/i, '')
+        .replace(/[.,!?]+$/, '')
+        .trim();
+      if (!cleaned) return;
+      currentLocation = cleaned.toUpperCase();
+      document.getElementById('currentLocation').textContent = currentLocation;
+    }
+
+    function updateLocationFromSelect() {
+      const loc = document.getElementById('locationSelect').value;
+      sendRadio(`My 10-20 is ${loc}`);
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('geminiApiKey').value.trim();
+      if (key) {
+        localStorage.setItem('erlc_mdt_gemini_key', key);
+        appendLog('SYSTEM', 'Gemini API key saved in local browser storage.', 'system');
+      } else {
+        localStorage.removeItem('erlc_mdt_gemini_key');
+        appendLog('SYSTEM', 'Gemini API key removed. Using local dispatch.', 'system');
+      }
+      refreshAiBadge();
+    }
+
+    function refreshAiBadge() {
+      const key = (document.getElementById('geminiApiKey').value || localStorage.getItem('erlc_mdt_gemini_key') || '').trim();
+      const enabled = document.getElementById('useAiToggle').checked && Boolean(key);
+      const badge = document.getElementById('aiBadge');
+      if (enabled) {
+        badge.textContent = 'GEMINI AI ACTIVE';
+        badge.classList.add('active');
+      } else {
+        badge.textContent = 'LOCAL DISPATCH';
+        badge.classList.remove('active');
+      }
+    }
+
+    function speakDispatch(text) {
+      if (!document.getElementById('ttsToggle').checked) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 1.05;
+        utterance.pitch = 0.95;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        // Игнорируем ошибки синтеза речи на отдельных устройствах
+      }
+    }
+
+    // Обновление статуса и 10-20 по кодам и фразам
+    function applyTelemetryFromText(rawText) {
+      const text = rawText.toLowerCase();
+      let telemetryChanged = false;
+
+      const locMatch = rawText.match(/(?:my 10-20 is|10-20 is|10-20|location is|at|in)\s+([a-zA-Z0-9\s\-]{2,35})/i);
+      if (locMatch && locMatch[1]) {
+        const prevLoc = currentLocation;
+        setLocationUI(locMatch[1]);
+        if (currentLocation !== prevLoc) telemetryChanged = true;
+      }
+
+      if (/\b10-33\b|emergency|panic|shots fired|officer down/i.test(text)) {
+        setStatusUI('10-33 EMERGENCY', 'status-alert', 'EMERGENCY');
+        telemetryChanged = true;
+      } else if (/\b10-80\b|pursuit|chase/i.test(text)) {
+        setStatusUI('10-80 PURSUIT', 'status-alert', 'PURSUIT');
+        telemetryChanged = true;
+      } else if (/\b10-7\b|off duty|out of service/i.test(text)) {
+        setStatusUI('10-7 OFF DUTY', 'status-alert', 'OFFLINE');
+        telemetryChanged = true;
+      } else if (/\b10-8\b|on service|on duty|in service/i.test(text)) {
+        setStatusUI('10-8 IN SERVICE', 'status-active', 'ACTIVE');
+        telemetryChanged = true;
+      } else if (/\b10-11\b|traffic stop/i.test(text)) {
+        setStatusUI('10-11 TRAFFIC STOP', 'status-info', 'STOP');
+        telemetryChanged = true;
+      } else if (/\b10-15\b|in custody|arrest/i.test(text)) {
+        setStatusUI('10-15 IN CUSTODY', 'status-info', 'CUSTODY');
+        telemetryChanged = true;
+      } else if (/\b10-50\b|accident|crash/i.test(text)) {
+        setStatusUI('10-50 CRASH', 'status-busy', 'CRASH');
+        telemetryChanged = true;
+      } else if (/\b10-97\b|on scene/i.test(text)) {
+        setStatusUI('10-97 ON SCENE', 'status-info', 'ON SCENE');
+        telemetryChanged = true;
+      } else if (/\b10-6\b|busy/i.test(text)) {
+        setStatusUI('10-6 BUSY', 'status-busy', 'BUSY');
+        telemetryChanged = true;
+      }
+
+      return telemetryChanged;
+    }
+
+    // Встроенный диспетчер (резервный / быстрый)
+    function buildLocalDispatchReply(rawText, callsign) {
+      const text = rawText.toLowerCase();
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const locPart = currentLocation !== 'UNKNOWN' ? ` at ${currentLocation}` : '';
+
+      if (/\b10-33\b|emergency|panic|shots fired|backup/i.test(text)) {
+        return `All units, 10-33 emergency traffic for ${callsign}${locPart}! Respond Code 3!`;
+      }
+      if (/\b10-80\b|pursuit|chase/i.test(text)) {
+        return `10-4 ${callsign}, copying 10-80 pursuit${locPart}. Additional units advised, keep traffic clear.`;
+      }
+      if (/\b10-8\b|on service|on duty|in service/i.test(text)) {
+        return `10-4 ${callsign}, showing you 10-8 and in service at ${time}${locPart ? ', 10-20' + locPart : ', advise 10-20'}.`;
+      }
+      if (/\b10-7\b|off duty|out of service/i.test(text)) {
+        return `10-4 ${callsign}, showing you 10-7 off duty at ${time}. Have a safe shift.`;
+      }
+      if (/\b10-11\b|traffic stop/i.test(text)) {
+        return `10-4 ${callsign}, copying 10-11 traffic stop${locPart}. Advise plate and occupant count when safe.`;
+      }
+      if (/\b10-15\b|in custody|arrest/i.test(text)) {
+        return `10-4 ${callsign}, showing 10-15 subject in custody at ${time}${locPart}.`;
+      }
+      if (/\b10-28\b|plate|registration/i.test(text)) {
+        return `10-4 ${callsign}, running 10-28 check now. No active warrants on file, valid registration.`;
+      }
+      if (/\b10-50\b|accident|crash/i.test(text)) {
+        return `10-4 ${callsign}, copying 10-50 motor vehicle accident${locPart}. Advise if injuries or EMS needed.`;
+      }
+      if (/\b10-97\b|on scene/i.test(text)) {
+        return `10-4 ${callsign}, marked 10-97 on scene${locPart}.`;
+      }
+      if (/\b10-6\b|busy/i.test(text)) {
+        return `10-4 ${callsign}, showing you 10-6 busy.`;
+      }
+      if (/\b10-20\b|location/i.test(text)) {
+        return `10-4 ${callsign}, updated your 10-20 to ${currentLocation}.`;
+      }
+      if (/\b10-4\b|copy/i.test(text)) {
+        return `10-4 ${callsign}, standing by.`;
+      }
+      return `10-4 ${callsign}, transmission received${locPart}. Standing by.`;
+    }
+
+    // Запрос к Gemini API
+    async function fetchGeminiDispatch(rawText, callsign, apiKey) {
+      const systemPrompt = [
+        'You are a police/911 radio dispatcher in Liberty County (Emergency Response: Liberty County / ERLC).',
+        'Reply concisely in authentic radio dispatch style (1-2 short sentences max).',
+        'Use standard police 10-codes naturally (10-4, 10-8, 10-20, 10-11, 10-33, etc.).',
+        `Unit Callsign: ${callsign}. Current Status: ${currentStatus}. Current 10-20: ${currentLocation}.`
+      ].join(' ');
+
+      const contents = [
+        ...chatHistory.slice(-6),
+        {
+          role: 'user',
+          parts: [{ text: `Unit ${callsign} transmits: "${rawText}"` }]
+        }
+      ];
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 120
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        const msg = errData.error?.message || `HTTP ${response.status}`;
+        throw new Error(msg);
+      }
+
+      const data = await response.json();
+      const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!replyText) {
+        throw new Error('Empty response from Gemini');
+      }
+
+      chatHistory.push({ role: 'user', parts: [{ text: rawText }] });
+      chatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+      return replyText;
+    }
+
+    async function processDispatch(rawText) {
+      const callsign = document.getElementById('callsign').value.trim() || 'UNIT';
+      applyTelemetryFromText(rawText);
+
+      const savedKey = (document.getElementById('geminiApiKey').value || localStorage.getItem('erlc_mdt_gemini_key') || '').trim();
+      const useAi = document.getElementById('useAiToggle').checked && Boolean(savedKey);
+
+      if (!useAi) {
+        const reply = buildLocalDispatchReply(rawText, callsign);
+        setTimeout(() => {
+          appendLog('DISPATCH', reply, 'dispatch');
+          speakDispatch(reply);
+        }, 250);
+        return;
+      }
+
+      try {
+        const aiReply = await fetchGeminiDispatch(rawText, callsign, savedKey);
+        appendLog('DISPATCH (AI)', aiReply, 'dispatch');
+        speakDispatch(aiReply);
+      } catch (err) {
+        const fallback = buildLocalDispatchReply(rawText, callsign);
+        appendLog('SYSTEM', `Gemini fallback (${err.message}). Using local dispatch.`, 'system');
+        appendLog('DISPATCH', fallback, 'dispatch');
+        speakDispatch(fallback);
+      }
+    }
+
+    function sendRadio(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      const callsign = document.getElementById('callsign').value.trim() || 'UNIT';
+      appendLog(callsign, clean, 'unit');
+      processDispatch(clean);
+    }
+
+    function handleInputSend() {
+      const input = document.getElementById('radioInput');
+      const val = input.value;
+      if (!val.trim()) return;
+      sendRadio(val);
+      input.value = '';
+    }
+
+    // Восстановление сохранённых полей
+    (function initSavedState() {
+      const savedCallsign = localStorage.getItem('erlc_mdt_callsign');
+      if (savedCallsign) {
+        document.getElementById('callsign').value = savedCallsign;
+      }
+      document.getElementById('callsign').addEventListener('change', (e) => {
+        localStorage.setItem('erlc_mdt_callsign', e.target.value.trim() || 'EST-14');
+      });
+
+      const savedKey = localStorage.getItem('erlc_mdt_gemini_key');
+      if (savedKey) {
+        document.getElementById('geminiApiKey').value = savedKey;
+      }
+      document.getElementById('useAiToggle').addEventListener('change', refreshAiBadge);
+      refreshAiBadge();
+    })();
+
+    // Распознавание речи (Web Speech API)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        document.getElementById('micBtn').classList.add('recording');
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        document.getElementById('micBtn').classList.remove('recording');
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        sendRadio(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        appendLog('SYSTEM', `Mic error: ${event.error}`, 'system');
+      };
+    }
+
+    function toggleMic() {
+      if (!recognition) {
+        appendLog('SYSTEM', 'Speech Recognition is not supported in this browser.', 'system');
+        return;
+      }
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    }
+  </script>
+</body>
+</html>
